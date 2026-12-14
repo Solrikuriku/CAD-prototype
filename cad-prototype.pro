@@ -25,7 +25,8 @@ SOURCES += \
     sceneobject.cpp \
     selecthandler.cpp \
     translatecommand.cpp \
-    viewport3d.cpp
+    viewport3d.cpp \
+    viewportmodes.cpp
 
 HEADERS += \
     ICommand.h \
@@ -45,7 +46,8 @@ HEADERS += \
     transform.h \
     transformaxes.h \
     translatecommand.h \
-    viewport3d.h
+    viewport3d.h \
+    viewportmodes.h
 
 FORMS += \
     mainwindow.ui

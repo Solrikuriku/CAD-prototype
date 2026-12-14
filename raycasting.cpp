@@ -72,7 +72,9 @@ bool RayCasting::IsRayIntersectsPlane(const Ray &ray, const Plane &plane, QVecto
 
     //близко к нулю значит луч параллелен плоскости и перпендикулярен к нормали
     if (std::abs(denom) < 1e-6f) // луч почти параллелен плоскости — пересечения нет
+    {
         return false;
+    }
 
     //гипотенуза расстояние от точки камеры до точки на плоскости
     //скалярная величина тут по сути ближайшее расстояние от точки камеры до плоскости
@@ -80,9 +82,43 @@ bool RayCasting::IsRayIntersectsPlane(const Ray &ray, const Plane &plane, QVecto
     float t = QVector3D::dotProduct(plane.point - ray.origin, plane.normal) / denom;
 
     if (t < 0) // пересечение находится позади камеры — не считается
+    {
         return false;
+    }
 
     hitPoint = ray.origin + ray.direction * t;
 
     return true;
+}
+
+bool RayCasting::IsRayIntersectsTriangle(const Ray &ray, const Triangle &triangle, float &tOut)
+{
+    const float EPSILON = 0.0000001f;
+
+    QVector3D h = QVector3D::crossProduct(ray.direction, triangle.edge2);
+    float a = QVector3D::dotProduct(triangle.edge1, h);
+
+    if (a > -EPSILON && a < EPSILON) return false;
+
+    float f = 1.0f / a;
+    QVector3D s = ray.origin - triangle.v0;
+    float u = f * QVector3D::dotProduct(s, h);
+
+    if (u < 0.0f || u > 1.0f) return false;
+
+    QVector3D q = QVector3D::crossProduct(s, triangle.edge1);
+    float v = f * QVector3D::dotProduct(ray.direction, q);
+
+    if (v < 0.0f || u + v > 1.0f) return false;
+
+    float t = f * QVector3D::dotProduct(triangle.edge2, q);
+
+    if (t > EPSILON)
+    {
+        tOut = t;
+
+        return true;
+    }
+
+    return false;
 }

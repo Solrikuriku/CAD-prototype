@@ -20,6 +20,7 @@
 #include "scalecommand.h"
 #include "commandhistory.h"
 #include "sceneaxes.h"
+#include "viewportmodes.h"
 
 class Viewport3D : public QOpenGLWidget,
                    protected QOpenGLFunctions_3_3_Core,
@@ -35,6 +36,7 @@ public:
 
     SceneObject* PickObject(const QPointF& currentPos) const override;
     void SetPickedObject(SceneObject* picked) override;
+    Face* PickFace(const Ray& ray, SceneObject* picked) const override;
     QVector3D GetCursorWorldPos(const QPointF& currentPos, const QVector3D& objectPos, const TransformAxes axes) const override;
 
 protected:
@@ -52,6 +54,14 @@ protected:
 
 private:
     std::unique_ptr<SceneAxes> m_axesViewport;
+
+    enum class SelectMode
+    {
+        Object,
+        Surface
+    };
+
+    SelectMode m_selectMode = SelectMode::Object;
 
     enum class TranslateMode
     {
@@ -79,9 +89,9 @@ private:
     //     None, X, Y, Z
     // };
 
-    TranslateMode m_translate_mode = TranslateMode::None;
-    RotateMode m_rotate_mode = RotateMode::None;
-    ScaleMode m_scale_mode = ScaleMode::None;
+    TranslateMode m_translateMode = TranslateMode::None;
+    RotateMode m_rotateMode = RotateMode::None;
+    ScaleMode m_scaleMode = ScaleMode::None;
     TransformAxes m_axes = TransformAxes::None;
 
     //а есть смысл в хэш с id?
@@ -146,9 +156,9 @@ private:
 
     inline void ResetGizmo()
     {
-        m_translate_mode = TranslateMode::None;
-        m_rotate_mode = RotateMode::None;
-        m_scale_mode = ScaleMode::None;
+        m_translateMode = TranslateMode::None;
+        m_rotateMode = RotateMode::None;
+        m_scaleMode = ScaleMode::None;
 
         m_axes = TransformAxes::None;
         m_pickedObject = nullptr;

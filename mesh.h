@@ -19,6 +19,8 @@ public:
     void Draw();
 
     AABB bounds;
+
+    //ПОКА ТОЛЬКО ДЛЯ КУБОВ
     std::vector<Face> faces;
 
 private:

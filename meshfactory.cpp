@@ -23,7 +23,7 @@ static const std::vector<uint32_t> CUBE_EDGE_INDICES =
 std::unique_ptr<Mesh> MeshFactory::CreateCube(const float width, const float height, const float depth)
 {
     auto vertices = GenerateVertices(width, height, depth);
-    auto faces = GenerateFaces(CUBE_INDICES);
+    auto faces = GenerateFaces(CUBE_INDICES, vertices);
     AABB bounds = AABB::GetBounds(vertices);
     auto mesh = std::make_unique<Mesh>(vertices, CUBE_INDICES, CUBE_EDGE_INDICES);
     mesh->bounds = bounds;
@@ -187,39 +187,62 @@ std::vector<unsigned int> MeshFactory::GenerateCylinderEdgeIndices(int segments)
     return edges;
 }
 
-std::vector<Face> MeshFactory::GenerateFaces(const std::vector<uint32_t> &indicies)
+//пока только для куба!
+std::vector<Face> MeshFactory::GenerateFaces(const std::vector<uint32_t> &indicies, const std::vector<float> &vertices)
 {
     std::vector<Face> faces;
 
-    //у нас серия из 6 индексов
+    std::vector<QVector3D> coordinates;
+    coordinates.reserve(vertices.size() / 3);
+
+    for (size_t i = 0; i < vertices.size(); i += 3)
+    {
+        coordinates.emplace_back
+        (
+            vertices[i],
+            vertices[i + 1],
+            vertices[i + 2]
+        );
+    }
+
     unsigned int n = 1;
+    unsigned int k = 0;
 
     std::vector<uint32_t> loop;
-    std::vector<uint32_t> triangles;
+    std::array<QVector3D, 3> oneTriangle;
+    std::vector<Triangle> triangles;
 
     for (size_t i = 0; i < indicies.size(); i++)
     {
         uint32_t index = indicies[i];
+
         bool hasElement = std::find(loop.begin(), loop.end(), index) != loop.end();
 
-        //проверяем наличие той или иной цифры
         if (!hasElement)
-        {
             loop.push_back(index);
+
+        oneTriangle[k] = coordinates[index];
+        k++;
+
+        if (k == 3)
+        {
+            triangles.push_back
+            ({
+                oneTriangle[0],
+                oneTriangle[1],
+                oneTriangle[2]
+            });
+
+            k = 0;
         }
 
-        triangles.push_back(index);
-
-        //цикл накопления заново
         if (n == 6)
         {
-            qDebug() << "_______________________";
-            qDebug() << loop;
-            qDebug() << triangles;
-            qDebug() << "_______________________";
-
             faces.push_back({ loop, triangles });
-            loop.clear(); triangles.clear();
+
+            loop.clear();
+            triangles.clear();
+
             n = 1;
             continue;
         }

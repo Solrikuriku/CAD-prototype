@@ -128,19 +128,19 @@ void Viewport3D::mousePressEvent(QMouseEvent *event)
     m_rotating = false;
 
     //DRY для команд чот
-    if (m_translate_mode == TranslateMode::Move)
+    if (m_translateMode == TranslateMode::Move)
     {
         if (m_historyStack) m_historyStack->ExecuteCommand(std::move(m_translateCommand));
         ResetGizmo();
         return;
     }
-    else if (m_rotate_mode == RotateMode::Rotate)
+    else if (m_rotateMode == RotateMode::Rotate)
     {
         if (m_historyStack) m_historyStack->ExecuteCommand(std::move(m_rotateCommand));
         ResetGizmo();
         return;
     }
-    else if (m_scale_mode == ScaleMode::Scale)
+    else if (m_scaleMode == ScaleMode::Scale)
     {
         if (m_historyStack) m_historyStack->ExecuteCommand(std::move(m_scaleCommand));
         ResetGizmo();
@@ -169,22 +169,18 @@ void Viewport3D::mouseMoveEvent(QMouseEvent *event)
         m_yaw += delta.x() * sensitivity;
         m_pitch += delta.y() * sensitivity;
 
-        // не даём камере "перевернуться" через полюс (стандартная защита для orbit-камеры)
-        //clamp -
-        //"Зажимает" число в заданном диапазоне — если число выходит за границы,
-        //возвращает ближайшую границу вместо него.
         m_pitch = std::clamp(m_pitch, -89.0f, 89.0f);
     }
 
-    if (m_translate_mode == TranslateMode::Move)
+    if (m_translateMode == TranslateMode::Move)
     {
         if (m_translateCommand) m_translateCommand->OnMouseMove(event);
     }
-    else if (m_rotate_mode == RotateMode::Rotate)
+    else if (m_rotateMode == RotateMode::Rotate)
     {
         m_rotateCommand->OnMouseMove(event);
     }
-    else if (m_scale_mode == ScaleMode::Scale)
+    else if (m_scaleMode == ScaleMode::Scale)
     {
         m_scaleCommand->OnMouseMove(event);
     }
@@ -250,7 +246,7 @@ void Viewport3D::keyPressEvent(QKeyEvent *event)
 
         if (!m_pickedObject) return;
 
-        m_translate_mode = TranslateMode::Choose;
+        m_translateMode = TranslateMode::Choose;
 
         return;
     }
@@ -276,7 +272,7 @@ void Viewport3D::keyPressEvent(QKeyEvent *event)
 
         if (!m_pickedObject) return;
 
-        m_rotate_mode = RotateMode::Choose;
+        m_rotateMode = RotateMode::Choose;
 
         return;
     }
@@ -294,7 +290,7 @@ void Viewport3D::keyPressEvent(QKeyEvent *event)
 
         if (!m_pickedObject) return;
 
-        m_scale_mode = ScaleMode::Choose;
+        m_scaleMode = ScaleMode::Choose;
 
         return;
     }
@@ -303,9 +299,9 @@ void Viewport3D::keyPressEvent(QKeyEvent *event)
 
     if (m_axes == TransformAxes::None) return;
 
-    if (m_translate_mode == TranslateMode::Choose)
+    if (m_translateMode == TranslateMode::Choose)
     {
-        m_translate_mode = TranslateMode::Move;
+        m_translateMode = TranslateMode::Move;
         m_translateCommand = std::make_unique<TranslateCommand>(this, m_pickedObject, m_axes);
         m_cursorWorldPos = GetCursorWorldPos(mapFromGlobal(QCursor::pos()), m_pickedObject->transform.position, m_axes);
 
@@ -313,18 +309,18 @@ void Viewport3D::keyPressEvent(QKeyEvent *event)
     }
 
     //я подумаю об объединении
-    if (m_rotate_mode == RotateMode::Choose)
+    if (m_rotateMode == RotateMode::Choose)
     {
-        m_rotate_mode = RotateMode::Rotate;
+        m_rotateMode = RotateMode::Rotate;
         m_cursorWorldPos = GetCursorWorldPos(mapFromGlobal(QCursor::pos()), m_pickedObject->transform.position, m_axes);
         m_rotateCommand = std::make_unique<RotateCommand>(this, m_pickedObject, m_axes, m_cursorWorldPos);
 
         return;
     }
 
-    if (m_scale_mode == ScaleMode::Choose)
+    if (m_scaleMode == ScaleMode::Choose)
     {
-        m_scale_mode = ScaleMode::Scale;
+        m_scaleMode = ScaleMode::Scale;
         m_cursorWorldPos = GetCursorWorldPos(mapFromGlobal(QCursor::pos()), m_pickedObject->transform.position, m_axes);
         m_scaleCommand = std::make_unique<ScaleCommand>(this, m_pickedObject, m_axes, m_cursorWorldPos);
 
@@ -396,6 +392,36 @@ void Viewport3D::SetPickedObject(SceneObject *picked)
         m_pickedObject = picked;
         m_pickedObject->selected = true;
     }
+}
+
+Face *Viewport3D::PickFace(const Ray& ray, SceneObject* picked) const
+{
+    Face* closestFace = nullptr;
+    float tClosest = std::numeric_limits<float>::max();
+
+    QMatrix4x4 invModel = picked->transform.GetMatrix().inverted();
+    Ray localRay;
+    localRay.origin = invModel.map(ray.origin);
+    localRay.direction = invModel.mapVector(ray.direction);
+
+    for (auto &face : picked->mesh->faces)
+    {
+        float t;
+
+        for (auto& oneTriangle : face.triangles)
+        {
+            if (RayCasting::IsRayIntersectsTriangle(localRay, oneTriangle, t))
+            {
+                if (t < tClosest)
+                {
+                    tClosest = t;
+                    closestFace = &face;
+                }
+            }
+        }
+    }
+
+    return closestFace;
 }
 
 QVector3D Viewport3D::GetCursorWorldPos(const QPointF& currentPos, const QVector3D& objectPos, const TransformAxes axes) const

@@ -18,5 +18,5 @@ private:
     static std::vector<unsigned int> GenerateCylinderEdgeIndices(int segments);
 
     //генерация граней по вершина
-    static std::vector<Face> GenerateFaces(const std::vector<uint32_t> &indicies);
+    static std::vector<Face> GenerateFaces(const std::vector<uint32_t> &indicies, const std::vector<float> &vertices);
 };

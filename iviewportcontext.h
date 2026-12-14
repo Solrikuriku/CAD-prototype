@@ -17,6 +17,11 @@ public:
     //данные о выбранном объекте
     virtual SceneObject* PickObject(const QPointF& currentPos) const = 0;
     virtual void SetPickedObject(SceneObject* picked) = 0;
+
+    //PickFace
+    virtual Face* PickFace(const Ray& ray, SceneObject* picked) const = 0;
+    //SetPickedFace
+
     virtual QVector3D GetCursorWorldPos(const QPointF& currentPos, const QVector3D& objectPos, const TransformAxes axes) const = 0;
 
     //данные о мировой координате

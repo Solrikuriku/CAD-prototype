@@ -49,24 +49,28 @@ struct AABB
     }
 };
 
-struct Face
-{
-    std::vector<uint32_t> loop;
-    std::vector<uint32_t> triangles;
-};
-
 struct Triangle
 {
     QVector3D v0, v1, v2;
+    QVector3D edge1, edge2;
     QVector3D faceNormal;
 
-    void CalculateFaceNormal()
+    Triangle(const QVector3D &sv0, const QVector3D &sv1, const QVector3D &sv2)
+        : v0(sv0), v1(sv1), v2(sv2)
     {
-        QVector3D edge1 = v1 - v0;
-        QVector3D edge2 = v2 - v0;
+        edge1 = v1 - v0;
+        edge2 = v2 - v0;
 
         faceNormal = QVector3D::crossProduct(edge1, edge2).normalized();
     }
+};
+
+struct Face
+{
+    std::vector<uint32_t> loop;
+    //std::vector<uint32_t> triangles;
+    std::vector<Triangle> triangles;
+    bool selected = false;
 };
 
 inline float AngleBetweenVectors(const QVector3D& last, const QVector3D& current, const QVector3D& objectCenter, const QVector3D& referenceNormal)

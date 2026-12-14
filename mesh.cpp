@@ -28,6 +28,16 @@ void Mesh::Draw()
 
 void Mesh::SetupBuffers(const std::vector<float> &v, const std::vector<unsigned int> &i, const std::vector<unsigned int> &ei)
 {
+    //!!!!!!!!!!!!!!!!
+    //!ПЕРЕНЕСТИ?????
+    coordinates.reserve(v.size() / 3);
+
+    for (size_t i = 0; i < v.size(); i += 3)
+    {
+        coordinates.emplace_back(v[i], v[i + 1], v[i + 2]);
+    }
+    //!!!!!!!!!!!!!!!!!!!!!!
+
     m_triangleIndexCount = static_cast<int>(i.size());
     m_edgeIndexCount = static_cast<int>(ei.size());
 
