@@ -14,4 +14,5 @@ release/selecthandler.o
 release/translatecommand.o
 release/viewport3d.o
 release/moc_mainwindow.o
+release/moc_modesettings.o
 release/moc_viewport3d.o

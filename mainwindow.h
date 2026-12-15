@@ -20,9 +20,19 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+signals:
+    void ModeChanged(EditMode modeNew);
+
+protected:
+    void keyPressEvent(QKeyEvent *event) override;
+
 private:
     Ui::MainWindow *ui;
     Viewport3D *viewport = nullptr;
+
+    EditMode m_modeCurrent = EditMode::Object;
+    void ChangeMode();
+    void ApplyMode();
 
     struct ObjectCounter
     {

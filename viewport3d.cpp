@@ -34,6 +34,11 @@ Viewport3D::Viewport3D(QWidget *parent)
 
     m_selectHandler = std::make_unique<SelectHandler>(this);
     m_historyStack = std::make_unique<CommandHistory>();
+
+    if (parent)
+    {
+        connect(parent, SIGNAL(ModeChanged(EditMode)), this, SLOT(OnModeChanged(EditMode)));
+    }
 }
 
 void Viewport3D::AddCube(const QUuid& id, float width, float height, float depth)

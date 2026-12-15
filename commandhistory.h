@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ICommand.h"
+#include "icommand.h"
 #include <vector>
 #include <memory>
 #include <QDebug>

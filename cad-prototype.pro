@@ -25,18 +25,19 @@ SOURCES += \
     sceneobject.cpp \
     selecthandler.cpp \
     translatecommand.cpp \
-    viewport3d.cpp \
-    viewportmodes.cpp
+    viewport3d.cpp
 
 HEADERS += \
-    ICommand.h \
     commandhistory.h \
+    editmode.h \
     geometry.h \
     gizmocommand.h \
+    icommand.h \
     iviewportcontext.h \
     mainwindow.h \
     mesh.h \
     meshfactory.h \
+    modesettings.h \
     raycasting.h \
     rotatecommand.h \
     scalecommand.h \
@@ -46,8 +47,7 @@ HEADERS += \
     transform.h \
     transformaxes.h \
     translatecommand.h \
-    viewport3d.h \
-    viewportmodes.h
+    viewport3d.h
 
 FORMS += \
     mainwindow.ui

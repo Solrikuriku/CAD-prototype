@@ -20,7 +20,7 @@
       <x>10</x>
       <y>20</y>
       <width>1081</width>
-      <height>701</height>
+      <height>661</height>
      </rect>
     </property>
    </widget>
@@ -229,6 +229,32 @@
       <width>181</width>
       <height>321</height>
      </rect>
+    </property>
+   </widget>
+   <widget class="QLabel" name="labelModeTitle">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>690</y>
+      <width>63</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Режим</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="labelMode">
+    <property name="geometry">
+     <rect>
+      <x>90</x>
+      <y>690</y>
+      <width>261</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string/>
     </property>
    </widget>
   </widget>

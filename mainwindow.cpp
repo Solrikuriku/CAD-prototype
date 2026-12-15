@@ -2,6 +2,7 @@
 #include "ui_mainwindow.h"
 #include "QDoubleValidator"
 #include "QMessageBox"
+#include "QShortcut"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -61,11 +62,32 @@ MainWindow::MainWindow(QWidget *parent)
         }
     });
 
+    QShortcut* modeSwitch = new QShortcut(QKeySequence(Qt::Key_Tab), this);
+    connect(modeSwitch, &QShortcut::activated, this, [this](){ ChangeMode(); });
+    ApplyMode();
 }
 
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::keyPressEvent(QKeyEvent *event)
+{
+    QMainWindow::keyPressEvent(event);
+}
+
+void MainWindow::ChangeMode()
+{
+    m_modeCurrent = (m_modeCurrent == EditMode::Object) ? EditMode::Surface : EditMode::Object;
+    ApplyMode();
+}
+
+void MainWindow::ApplyMode()
+{
+    ui->labelMode->setText(m_modeCurrent == EditMode::Object ? "Объект" : "Поверхность");
+
+    emit ModeChanged(m_modeCurrent);
 }
 
 //сформировать quuid

@@ -22,6 +22,7 @@ public:
 
     //ПОКА ТОЛЬКО ДЛЯ КУБОВ
     std::vector<Face> faces;
+    std::vector<QVector3D> coordinates;
 
 private:
     QOpenGLVertexArrayObject m_vao;

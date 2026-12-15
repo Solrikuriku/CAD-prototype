@@ -3,7 +3,7 @@
 #include <QMouseEvent>
 #include "iviewportcontext.h"
 #include "gizmocommand.h"
-#include "ICommand.h"
+#include "icommand.h"
 
 class TranslateCommand : public GizmoCommand, public ICommand
 {

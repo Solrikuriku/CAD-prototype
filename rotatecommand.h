@@ -3,7 +3,7 @@
 #include <QMouseEvent>
 #include "iviewportcontext.h"
 #include "gizmocommand.h"
-#include "ICommand.h"
+#include "icommand.h"
 
 class RotateCommand : public GizmoCommand, public ICommand
 {

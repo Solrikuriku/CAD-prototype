@@ -49,6 +49,8 @@ public:
     QLabel *labelCubeType;
     QPushButton *ApplyButton;
     QTreeView *objectList;
+    QLabel *labelModeTitle;
+    QLabel *labelMode;
     QMenuBar *menubar;
     QStatusBar *statusbar;
 
@@ -61,7 +63,7 @@ public:
         centralwidget->setObjectName("centralwidget");
         openGLWidget = new Viewport3D(centralwidget);
         openGLWidget->setObjectName("openGLWidget");
-        openGLWidget->setGeometry(QRect(10, 20, 1081, 701));
+        openGLWidget->setGeometry(QRect(10, 20, 1081, 661));
         AddCubeButton = new QPushButton(centralwidget);
         AddCubeButton->setObjectName("AddCubeButton");
         AddCubeButton->setGeometry(QRect(1110, 20, 141, 29));
@@ -119,6 +121,12 @@ public:
         objectList = new QTreeView(centralwidget);
         objectList->setObjectName("objectList");
         objectList->setGeometry(QRect(1110, 380, 181, 321));
+        labelModeTitle = new QLabel(centralwidget);
+        labelModeTitle->setObjectName("labelModeTitle");
+        labelModeTitle->setGeometry(QRect(10, 690, 63, 20));
+        labelMode = new QLabel(centralwidget);
+        labelMode->setObjectName("labelMode");
+        labelMode->setGeometry(QRect(90, 690, 261, 20));
         MainWindow->setCentralWidget(centralwidget);
         menubar = new QMenuBar(MainWindow);
         menubar->setObjectName("menubar");
@@ -149,6 +157,8 @@ public:
         labelCubeDepth->setText(QCoreApplication::translate("MainWindow", "\320\223\320\273\321\203\320\261\320\270\320\275\320\260", nullptr));
         labelCubeType->setText(QCoreApplication::translate("MainWindow", "\320\232\321\203\320\261", nullptr));
         ApplyButton->setText(QCoreApplication::translate("MainWindow", "\320\224\320\276\320\261\320\260\320\262\320\270\321\202\321\214", nullptr));
+        labelModeTitle->setText(QCoreApplication::translate("MainWindow", "\320\240\320\265\320\266\320\270\320\274", nullptr));
+        labelMode->setText(QString());
     } // retranslateUi
 
 };

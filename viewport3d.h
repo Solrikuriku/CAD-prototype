@@ -20,7 +20,7 @@
 #include "scalecommand.h"
 #include "commandhistory.h"
 #include "sceneaxes.h"
-#include "viewportmodes.h"
+#include "editmode.h"
 
 class Viewport3D : public QOpenGLWidget,
                    protected QOpenGLFunctions_3_3_Core,
@@ -39,6 +39,12 @@ public:
     Face* PickFace(const Ray& ray, SceneObject* picked) const override;
     QVector3D GetCursorWorldPos(const QPointF& currentPos, const QVector3D& objectPos, const TransformAxes axes) const override;
 
+private slots:
+    void OnModeChanged(EditMode modeNew)
+    {
+        m_modeCurrent = modeNew;
+    }
+
 protected:
     void initializeGL() override;
     void resizeGL(int w, int h) override;
@@ -54,6 +60,9 @@ protected:
 
 private:
     std::unique_ptr<SceneAxes> m_axesViewport;
+    //синхронизируется с mainwindow автоматически при запуске
+    //прописано чисто для инициализации
+    EditMode m_modeCurrent = EditMode::Object;
 
     enum class SelectMode
     {
